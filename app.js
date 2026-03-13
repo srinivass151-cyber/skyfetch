@@ -49,3 +49,37 @@ function displayWeather(data) {
 window.addEventListener('DOMContentLoaded', () => {
     getWeather('london');
 });
+// Get Current Weather Logic
+WeatherApp.prototype.getWeather = async function(city) {
+    this.showLoading();
+    try {
+        const currentWeather = await axios.get(
+            `${this.apiUrl}?q=${city}&appid=${this.apiKey}&units=metric`
+        );
+        this.displayWeather(currentWeather.data);
+    } catch (error) {
+        if (error.response && error.response.status === 404) {
+            this.showError("City not found.");
+        } else {
+            this.showError("Something went wrong.");
+        }
+    }
+};
+
+// Display Current Weather UI
+WeatherApp.prototype.displayWeather = function(data) {
+    const city = data.name;
+    const temp = Math.round(data.main.temp);
+    const desc = data.weather[0].description;
+    const icon = data.weather[0].icon;
+    const iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+
+    this.weatherDisplay.innerHTML = `
+        <div class="weather-info">
+            <h2>${city}</h2>
+            <img src="${iconUrl}">
+            <h3>${temp}°C</h3>
+            <p>${desc}</p>
+        </div>
+    `;
+};
